@@ -23,8 +23,9 @@ const discountOutput = document.getElementById('cart-discount');
 const shippingOutput = document.getElementById('cart-shipping');
 const totalOutput = document.getElementById('cart-total');
 const emptyMessage = document.getElementById('cart-empty');
-const paymentButton = document.getElementById('pay-with-giyapay');
 const checkoutForm = document.getElementById('checkout-form');
+const paymentButtons = checkoutForm.querySelectorAll('button.payment-button');
+let submitting = false;
 
 function getQuantity(input) {
   const quantity = Number(input.value);
@@ -58,7 +59,7 @@ function renderCart() {
   shippingOutput.textContent = pesos.format(shipping);
   totalOutput.textContent = pesos.format(total);
   emptyMessage.hidden = !empty;
-  paymentButton.disabled = empty;
+  for (const button of paymentButtons) button.disabled = empty;
 }
 
 for (const { quantity } of products) {
@@ -69,8 +70,12 @@ for (const { quantity } of products) {
   });
 }
 
-checkoutForm.addEventListener('submit', () => {
-  paymentButton.disabled = true;
+checkoutForm.addEventListener('submit', (event) => {
+  if (submitting) event.preventDefault();
+  submitting = true;
 });
-window.addEventListener('pageshow', renderCart);
+window.addEventListener('pageshow', () => {
+  submitting = false;
+  renderCart();
+});
 renderCart();
