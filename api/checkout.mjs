@@ -5,6 +5,7 @@ const merchantId = 'jbyu';
 const amount = '100';
 const currency = 'PHP';
 const productIds = ['iphone-6s', 'redmi-note-5-pro', 'iphone-11-pro'];
+const paymentMethods = new Set(['GCASH', 'INSTAPAY', 'QRPH', 'ALIPAY', 'GRABPAY', 'UNIONPAY', 'WECHATPAY']);
 const maxBodyBytes = 512;
 const submitScript = "document.getElementById('giyapay-checkout').requestSubmit();";
 const submitScriptHash = createHash('sha256').update(submitScript).digest('base64');
@@ -74,10 +75,10 @@ function checkoutError(status, message, headers) {
   return htmlResponse(status, 'Checkout unavailable', `<p>${escapeHtml(message)}</p><a href="/">Back to cart</a>`, headers);
 }
 
-function validCart(body) {
-  const params = new URLSearchParams(body);
+function validCart(params) {
+  const expectedFields = productIds.length + (params.has('payment_method') ? 1 : 0);
   const quantities = productIds.map((productId) => params.get(productId));
-  return params.size === productIds.length
+  return params.size === expectedFields
     && quantities.every((quantity) => quantity !== null && /^(0|[1-9][0-9]?)$/.test(quantity))
     && quantities.some((quantity) => quantity !== '0');
 }
@@ -118,8 +119,14 @@ export default {
       return checkoutError(413, 'The checkout request is too large.');
     }
 
-    if (!validCart(body)) {
+    const params = new URLSearchParams(body);
+    if (!validCart(params)) {
       return checkoutError(400, 'Choose at least one item and enter a quantity from 0 to 99 for each item.');
+    }
+
+    const paymentMethod = params.get('payment_method') ?? '';
+    if (paymentMethod && !paymentMethods.has(paymentMethod)) {
+      return checkoutError(400, 'Choose a payment method shown on Happy Shop.');
     }
 
     const timestamp = String(Date.now());
@@ -141,6 +148,8 @@ export default {
       error_callback: `${origin}/payment-error`,
       cancel_callback: `${origin}/payment-cancel`,
     };
+    if (paymentMethod) fields.payment_method = paymentMethod;
+
     const hiddenInputs = Object.entries(fields)
       .map(([name, value]) => `<input type="hidden" name="${name}" value="${escapeHtml(value)}">`)
       .join('\n      ');
