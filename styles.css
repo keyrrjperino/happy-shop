@@ -1,0 +1,380 @@
+:root {
+  color-scheme: light;
+  --page: #f6f7f8;
+  --surface: #fff;
+  --ink: #212529;
+  --muted: #535e6b;
+  --border: #d9dde2;
+  --input-border: #a1aab7;
+  --success: #077c37;
+  --accent: #9f286a;
+  --focus: #493795;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-width: 280px;
+  background: var(--page);
+  color: var(--ink);
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+h1, h2, h3 {
+  line-height: 1.2;
+  font-weight: 650;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+h2, h3 {
+  font-size: 1.4rem;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+input, select {
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.store-header {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px 20px 52px;
+  text-align: center;
+}
+
+.store-mark {
+  display: block;
+}
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  width: min(1124px, calc(100% - 48px));
+  margin: 0 auto;
+  padding-bottom: 42px;
+}
+
+.catalog > h2 {
+  margin: 0 0 16px 12px;
+}
+
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 0.37fr) minmax(0, 0.63fr);
+  align-items: start;
+  gap: 22px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.product + .product {
+  margin-top: 16px;
+}
+
+.product-image {
+  display: block;
+  justify-self: start;
+  width: min(100%, 188px);
+  height: auto;
+  margin-top: 3px;
+  object-fit: contain;
+}
+
+.product-price {
+  margin-top: 3px;
+  color: var(--success);
+  font-weight: 600;
+}
+
+.product-specs {
+  margin: 14px 0 16px;
+  padding-inline-start: 1.6em;
+}
+
+.quantity-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: clamp(16px, 2.7vw, 40px);
+  row-gap: 7px;
+}
+
+.quantity-field input {
+  width: min(100%, 188px);
+}
+
+.cart-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+
+.cart-count {
+  display: inline-block;
+  min-width: 33px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #68737e;
+  color: #fff;
+  font-weight: 650;
+  text-align: center;
+}
+
+.cart-list {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.cart-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 10px;
+  padding: 10px 16px;
+}
+
+.cart-row + .cart-row {
+  border-top: 1px solid var(--border);
+}
+
+.cart-row span:first-child {
+  font-weight: 550;
+}
+
+.cart-row small {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+}
+
+.cart-price {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cart-adjustment {
+  background: var(--page);
+  color: var(--success);
+}
+
+.cart-adjustment .cart-price, .cart-adjustment small, .cart-total .cart-price {
+  color: inherit;
+}
+
+.payment {
+  display: grid;
+  justify-items: end;
+  gap: 7px;
+  margin-top: 22px;
+}
+
+.payment-note {
+  color: var(--muted);
+  font-size: 0.83rem;
+  text-align: end;
+}
+
+.payment-button {
+  display: block;
+  width: min(100%, 200px);
+  padding: 0;
+  border: 0;
+  border-radius: 40px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.payment-button:hover:not(:disabled) {
+  box-shadow: 0 0 0 2px var(--input-border);
+}
+
+.payment-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.payment-button img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.payment-button-primary {
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.checkout-dialog {
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 26px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 15px 35px #25203730;
+}
+
+.checkout-dialog::backdrop {
+  background: #24213580;
+}
+
+.checkout-dialog p {
+  margin-top: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.checkout-method-picker {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.checkout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.dialog-button {
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dialog-button:hover {
+  background: var(--page);
+}
+
+.dialog-button-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.dialog-button-primary:hover {
+  background: #852059;
+}
+
+@media (min-width: 760px) and (max-width: 1019px) {
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 0.64fr);
+  }
+
+  .product {
+    gap: 12px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 759px) {
+  .store-header {
+    gap: 14px;
+    padding-bottom: 32px;
+  }
+
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    width: min(550px, calc(100% - 32px));
+  }
+
+  .catalog > h2 {
+    margin-inline-start: 0;
+  }
+
+  .product {
+    grid-template-columns: minmax(64px, 30%) minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .product h3 {
+    font-size: 1.18rem;
+  }
+
+  .product-specs {
+    font-size: 0.9rem;
+  }
+
+  .quantity-field input {
+    width: min(100%, 104px);
+  }
+
+  .payment {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: stretch;
+    gap: 9px 12px;
+  }
+
+  .payment-note, .payment noscript {
+    grid-column: 1 / -1;
+    text-align: start;
+  }
+
+  .payment-button {
+    width: 100%;
+    min-height: 44px;
+  }
+}
