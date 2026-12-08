@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Happy Shop is a merchant storefront with a simulated GiyaPay checkout.">
+    <meta name="description" content="Happy Shop is a merchant storefront with production GiyaPay checkout.">
     <meta name="theme-color" content="#f6f7f8">
     <title>Happy Shop</title>
     <link rel="icon" type="image/png" href="/assets/kyan.png">
@@ -16,159 +16,118 @@
       <h1>Happy Shop</h1>
     </header>
 
-    <main class="checkout-layout">
-      <section class="catalog" aria-labelledby="catalog-title">
-        <h2 id="catalog-title">Shopping Cart</h2>
+    <main>
+      <form id="checkout-form" class="checkout-layout" method="post" action="/api/checkout" aria-describedby="checkout-mode">
+        <section class="catalog" aria-labelledby="catalog-title">
+          <h2 id="catalog-title">Shopping Cart</h2>
 
-        <article class="product" aria-labelledby="iphone-6s-title">
-          <img class="product-image" src="/assets/iphone6s.jpeg" alt="Rose Gold iPhone 6s with its box" width="320" height="320">
-          <div class="product-details">
-            <h3 id="iphone-6s-title">iPhone 6s</h3>
-            <p class="product-price">₱11,000</p>
-            <ul class="product-specs">
-              <li>Display: 4.7-inch IPS LCD</li>
-              <li>RAM: 2 GB</li>
-              <li>Battery: 1715 mAh</li>
-              <li>Storage: 32 GB</li>
-            </ul>
-            <div class="quantity-field">
-              <label id="quantity-iphone-6s-label" for="quantity-iphone-6s">Quantity</label>
-              <input id="quantity-iphone-6s" data-quantity="iphone-6s" type="number" inputmode="numeric" min="0" max="99" step="1" value="1" aria-labelledby="quantity-iphone-6s-label iphone-6s-title">
+          <article class="product" aria-labelledby="iphone-6s-title">
+            <img class="product-image" src="/assets/iphone6s.jpeg" alt="Rose Gold iPhone 6s with its box" width="320" height="320">
+            <div class="product-details">
+              <h3 id="iphone-6s-title">iPhone 6s</h3>
+              <p class="product-price">₱11,000</p>
+              <ul class="product-specs">
+                <li>Display: 4.7-inch IPS LCD</li>
+                <li>RAM: 2 GB</li>
+                <li>Battery: 1715 mAh</li>
+                <li>Storage: 32 GB</li>
+              </ul>
+              <div class="quantity-field">
+                <label id="quantity-iphone-6s-label" for="quantity-iphone-6s">Quantity</label>
+                <input id="quantity-iphone-6s" data-quantity="iphone-6s" name="iphone-6s" required type="number" inputmode="numeric" min="0" max="99" step="1" value="1" aria-labelledby="quantity-iphone-6s-label iphone-6s-title">
+              </div>
             </div>
+          </article>
+
+          <article class="product" aria-labelledby="redmi-note-5-pro-title">
+            <img class="product-image" src="/assets/minote5pro.jpeg" alt="White Xiaomi Redmi Note 5 Pro" width="320" height="320">
+            <div class="product-details">
+              <h3 id="redmi-note-5-pro-title">Xiaomi Redmi Note 5 Pro</h3>
+              <p class="product-price">₱19,999</p>
+              <ul class="product-specs">
+                <li>Display: 5.99 inches</li>
+                <li>Screen-to-body ratio: 77.4%</li>
+                <li>RAM: 4 GB</li>
+                <li>Storage: 64 GB</li>
+              </ul>
+              <div class="quantity-field">
+                <label id="quantity-redmi-note-5-pro-label" for="quantity-redmi-note-5-pro">Quantity</label>
+                <input id="quantity-redmi-note-5-pro" data-quantity="redmi-note-5-pro" name="redmi-note-5-pro" required type="number" inputmode="numeric" min="0" max="99" step="1" value="1" aria-labelledby="quantity-redmi-note-5-pro-label redmi-note-5-pro-title">
+              </div>
+            </div>
+          </article>
+
+          <article class="product" aria-labelledby="iphone-11-pro-title">
+            <img class="product-image" src="/assets/iphone11pro.jpeg" alt="Space Gray iPhone 11 Pro in its box" width="320" height="320">
+            <div class="product-details">
+              <h3 id="iphone-11-pro-title">iPhone 11 Pro</h3>
+              <p class="product-price">₱53,000</p>
+              <ul class="product-specs">
+                <li>Display: 5.8 inches (1125 × 2436)</li>
+                <li>RAM: 4 GB</li>
+                <li>Storage: 64 GB</li>
+              </ul>
+              <div class="quantity-field">
+                <label id="quantity-iphone-11-pro-label" for="quantity-iphone-11-pro">Quantity</label>
+                <input id="quantity-iphone-11-pro" data-quantity="iphone-11-pro" name="iphone-11-pro" required type="number" inputmode="numeric" min="0" max="99" step="1" value="1" aria-labelledby="quantity-iphone-11-pro-label iphone-11-pro-title">
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="cart" aria-labelledby="cart-title">
+          <div class="cart-heading">
+            <h2 id="cart-title">Your cart</h2>
+            <span class="cart-count"><span id="cart-count">3</span><span class="visually-hidden"> items in cart</span></span>
           </div>
-        </article>
+          <ul class="cart-list" role="list">
+            <li class="cart-row" data-cart-line="iphone-6s">
+              <div>
+                <span>iPhone 6s</span>
+                <small>Rose Gold × <span data-line-quantity>1</span></small>
+              </div>
+              <span class="cart-price" data-line-price>₱11,000.00</span>
+            </li>
+            <li class="cart-row" data-cart-line="redmi-note-5-pro">
+              <div>
+                <span>Xiaomi Redmi Note 5 Pro</span>
+                <small>White × <span data-line-quantity>1</span></small>
+              </div>
+              <span class="cart-price" data-line-price>₱19,999.00</span>
+            </li>
+            <li class="cart-row" data-cart-line="iphone-11-pro">
+              <div>
+                <span>iPhone 11 Pro</span>
+                <small>Space Gray × <span data-line-quantity>1</span></small>
+              </div>
+              <span class="cart-price" data-line-price>₱53,000.00</span>
+            </li>
+            <li class="cart-row" id="cart-empty" hidden>Your cart is empty.</li>
+            <li class="cart-row cart-adjustment">
+              <span>Discount</span>
+              <span class="cart-price" id="cart-discount">-₱84,097.00</span>
+            </li>
+            <li class="cart-row cart-adjustment">
+              <div>
+                <span>Shipping</span>
+                <small>FedEx</small>
+              </div>
+              <span class="cart-price" id="cart-shipping">₱99.00</span>
+            </li>
+            <li class="cart-row cart-total" aria-live="polite" aria-atomic="true">
+              <span>Total (PHP)</span>
+              <strong class="cart-price" id="cart-total">₱1.00</strong>
+            </li>
+          </ul>
 
-        <article class="product" aria-labelledby="redmi-note-5-pro-title">
-          <img class="product-image" src="/assets/minote5pro.jpeg" alt="White Xiaomi Redmi Note 5 Pro" width="320" height="320">
-          <div class="product-details">
-            <h3 id="redmi-note-5-pro-title">Xiaomi Redmi Note 5 Pro</h3>
-            <p class="product-price">₱19,999</p>
-            <ul class="product-specs">
-              <li>Display: 5.99 inches</li>
-              <li>Screen-to-body ratio: 77.4%</li>
-              <li>RAM: 4 GB</li>
-              <li>Storage: 64 GB</li>
-            </ul>
-            <div class="quantity-field">
-              <label id="quantity-redmi-note-5-pro-label" for="quantity-redmi-note-5-pro">Quantity</label>
-              <input id="quantity-redmi-note-5-pro" data-quantity="redmi-note-5-pro" type="number" inputmode="numeric" min="0" max="99" step="1" value="1" aria-labelledby="quantity-redmi-note-5-pro-label redmi-note-5-pro-title">
-            </div>
+          <div class="payment">
+            <p class="payment-note" id="checkout-mode">Production checkout. Completing payment on GiyaPay uses real funds.</p>
+            <button class="payment-button" id="pay-with-giyapay" type="submit" aria-label="Pay with GiyaPay">
+              <img src="/assets/pay-with-giyapay.png" alt="" width="844" height="222">
+            </button>
           </div>
-        </article>
-
-        <article class="product" aria-labelledby="iphone-11-pro-title">
-          <img class="product-image" src="/assets/iphone11pro.jpeg" alt="Space Gray iPhone 11 Pro in its box" width="320" height="320">
-          <div class="product-details">
-            <h3 id="iphone-11-pro-title">iPhone 11 Pro</h3>
-            <p class="product-price">₱53,000</p>
-            <ul class="product-specs">
-              <li>Display: 5.8 inches (1125 × 2436)</li>
-              <li>RAM: 4 GB</li>
-              <li>Storage: 64 GB</li>
-            </ul>
-            <div class="quantity-field">
-              <label id="quantity-iphone-11-pro-label" for="quantity-iphone-11-pro">Quantity</label>
-              <input id="quantity-iphone-11-pro" data-quantity="iphone-11-pro" type="number" inputmode="numeric" min="0" max="99" step="1" value="1" aria-labelledby="quantity-iphone-11-pro-label iphone-11-pro-title">
-            </div>
-          </div>
-        </article>
-      </section>
-
-      <section class="cart" aria-labelledby="cart-title">
-        <div class="cart-heading">
-          <h2 id="cart-title">Your cart</h2>
-          <span class="cart-count"><span id="cart-count">3</span><span class="visually-hidden"> items in cart</span></span>
-        </div>
-        <ul class="cart-list" role="list">
-          <li class="cart-row" data-cart-line="iphone-6s">
-            <div>
-              <span>iPhone 6s</span>
-              <small>Rose Gold × <span data-line-quantity>1</span></small>
-            </div>
-            <span class="cart-price" data-line-price>₱11,000.00</span>
-          </li>
-          <li class="cart-row" data-cart-line="redmi-note-5-pro">
-            <div>
-              <span>Xiaomi Redmi Note 5 Pro</span>
-              <small>White × <span data-line-quantity>1</span></small>
-            </div>
-            <span class="cart-price" data-line-price>₱19,999.00</span>
-          </li>
-          <li class="cart-row" data-cart-line="iphone-11-pro">
-            <div>
-              <span>iPhone 11 Pro</span>
-              <small>Space Gray × <span data-line-quantity>1</span></small>
-            </div>
-            <span class="cart-price" data-line-price>₱53,000.00</span>
-          </li>
-          <li class="cart-row" id="cart-empty" hidden>Your cart is empty.</li>
-          <li class="cart-row cart-adjustment">
-            <span>Discount</span>
-            <span class="cart-price" id="cart-discount">-₱84,097.00</span>
-          </li>
-          <li class="cart-row cart-adjustment">
-            <div>
-              <span>Shipping</span>
-              <small>FedEx</small>
-            </div>
-            <span class="cart-price" id="cart-shipping">₱99.00</span>
-          </li>
-          <li class="cart-row cart-total" aria-live="polite" aria-atomic="true">
-            <span>Total (PHP)</span>
-            <strong class="cart-price" id="cart-total">₱1.00</strong>
-          </li>
-        </ul>
-
-        <div class="payment" role="group" aria-label="Payment methods" aria-describedby="checkout-mode">
-          <p class="payment-note" id="checkout-mode">Demo checkout. No real payment is collected.</p>
-          <noscript><p class="payment-note">Enable JavaScript to use demo checkout.</p></noscript>
-          <button class="payment-button" type="button" data-payment-method="gcash" aria-label="Pay with GCash">
-            <img src="/assets/btn-gcash.png" alt="" width="600" height="157">
-          </button>
-          <button class="payment-button" type="button" data-payment-method="instapay" aria-label="Pay with InstaPay">
-            <img src="/assets/btn-instapay.png" alt="" width="600" height="157">
-          </button>
-          <button class="payment-button" type="button" data-payment-method="qrph" aria-label="Pay with QR Ph">
-            <img src="/assets/btn-qrph.png" alt="" width="600" height="157">
-          </button>
-          <button class="payment-button" type="button" data-payment-method="alipay" aria-label="Pay with Alipay">
-            <img src="/assets/btn-alipay.png" alt="" width="600" height="157">
-          </button>
-          <button class="payment-button" type="button" data-payment-method="grabpay" aria-label="Pay with GrabPay">
-            <img src="/assets/btn-grabpay.png" alt="" width="600" height="157">
-          </button>
-          <button class="payment-button" type="button" data-payment-method="unionpay" aria-label="Pay with UnionPay">
-            <img src="/assets/btn-unionpay.png" alt="" width="600" height="157">
-          </button>
-          <button class="payment-button" type="button" data-payment-method="wechatpay" aria-label="Pay with WeChat Pay">
-            <img src="/assets/btn-wechatpay.png" alt="" width="600" height="157">
-          </button>
-          <button class="payment-button payment-button-primary" type="button" data-payment-method="giyapay" aria-label="Pay with GiyaPay">
-            <img src="/assets/pay-with-giyapay.png" alt="" width="844" height="222">
-          </button>
-        </div>
-      </section>
+        </section>
+      </form>
     </main>
-
-    <dialog id="checkout-dialog" class="checkout-dialog" aria-labelledby="checkout-title" aria-describedby="checkout-message">
-      <h2 id="checkout-title">Demo checkout</h2>
-      <p id="checkout-message" aria-live="polite"></p>
-      <div id="checkout-method-picker" class="checkout-method-picker" hidden>
-        <label for="checkout-method">Payment method</label>
-        <select id="checkout-method">
-          <option value="gcash">GCash</option>
-          <option value="instapay">InstaPay</option>
-          <option value="qrph">QR Ph</option>
-          <option value="alipay">Alipay</option>
-          <option value="grabpay">GrabPay</option>
-          <option value="unionpay">UnionPay</option>
-          <option value="wechatpay">WeChat Pay</option>
-        </select>
-      </div>
-      <div class="checkout-actions">
-        <button id="checkout-cancel" class="dialog-button" type="button">Cancel</button>
-        <button id="checkout-confirm" class="dialog-button dialog-button-primary" type="button">Continue</button>
-      </div>
-    </dialog>
   </body>
 </html>

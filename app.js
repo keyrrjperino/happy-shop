@@ -4,16 +4,6 @@ const catalog = [
   { id: 'iphone-11-pro', price: 53_000 },
 ];
 
-const paymentMethods = new Map([
-  ['gcash', 'GCash'],
-  ['instapay', 'InstaPay'],
-  ['qrph', 'QR Ph'],
-  ['alipay', 'Alipay'],
-  ['grabpay', 'GrabPay'],
-  ['unionpay', 'UnionPay'],
-  ['wechatpay', 'WeChat Pay'],
-]);
-
 const shippingFee = 99;
 const demoCharge = 1;
 const pesos = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
@@ -33,17 +23,8 @@ const discountOutput = document.getElementById('cart-discount');
 const shippingOutput = document.getElementById('cart-shipping');
 const totalOutput = document.getElementById('cart-total');
 const emptyMessage = document.getElementById('cart-empty');
-const paymentButtons = document.querySelectorAll('[data-payment-method]');
-
-const dialog = document.getElementById('checkout-dialog');
-const checkoutTitle = document.getElementById('checkout-title');
-const checkoutMessage = document.getElementById('checkout-message');
-const methodPicker = document.getElementById('checkout-method-picker');
-const methodSelect = document.getElementById('checkout-method');
-const confirmButton = document.getElementById('checkout-confirm');
-const cancelButton = document.getElementById('checkout-cancel');
-let selectedPaymentMethod = '';
-let checkoutFinished = false;
+const paymentButton = document.getElementById('pay-with-giyapay');
+const checkoutForm = document.getElementById('checkout-form');
 
 function getQuantity(input) {
   const quantity = Number(input.value);
@@ -77,34 +58,7 @@ function renderCart() {
   shippingOutput.textContent = pesos.format(shipping);
   totalOutput.textContent = pesos.format(total);
   emptyMessage.hidden = !empty;
-  for (const button of paymentButtons) button.disabled = empty;
-  return total;
-}
-
-function openCheckout(method) {
-  const total = renderCart();
-  const useChooser = method === 'giyapay';
-  selectedPaymentMethod = method;
-  checkoutFinished = false;
-  checkoutTitle.textContent = useChooser ? 'Pay with GiyaPay' : `Pay with ${paymentMethods.get(method)}`;
-  checkoutMessage.textContent = `Simulate a ${pesos.format(total)} payment. No money will be collected.`;
-  methodPicker.hidden = !useChooser;
-  confirmButton.textContent = 'Simulate payment';
-  cancelButton.hidden = false;
-  dialog.showModal();
-}
-
-function showCheckoutResult(paid) {
-  const method = selectedPaymentMethod === 'giyapay' ? methodSelect.value : selectedPaymentMethod;
-  checkoutFinished = true;
-  checkoutTitle.textContent = paid ? 'Demo payment successful' : 'Demo payment cancelled';
-  checkoutMessage.textContent = paid
-    ? `Your simulated ${paymentMethods.get(method)} payment of ${pesos.format(demoCharge)} is complete.`
-    : 'Your cart is ready whenever you want to try checkout again.';
-  methodPicker.hidden = true;
-  confirmButton.textContent = 'Back to cart';
-  confirmButton.focus();
-  cancelButton.hidden = true;
+  paymentButton.disabled = empty;
 }
 
 for (const { quantity } of products) {
@@ -115,16 +69,8 @@ for (const { quantity } of products) {
   });
 }
 
-for (const button of paymentButtons) {
-  button.addEventListener('click', () => openCheckout(button.dataset.paymentMethod));
-}
-
-confirmButton.addEventListener('click', () => {
-  if (checkoutFinished) {
-    dialog.close();
-    return;
-  }
-  showCheckoutResult(true);
+checkoutForm.addEventListener('submit', () => {
+  paymentButton.disabled = true;
 });
-cancelButton.addEventListener('click', () => showCheckoutResult(false));
+window.addEventListener('pageshow', renderCart);
 renderCart();
