@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/payment-success", "destination": "/api/payment-return?outcome=success" },
+    { "source": "/payment-error", "destination": "/api/payment-return?outcome=error" },
+    { "source": "/payment-cancel", "destination": "/api/payment-return?outcome=cancel" }
+  ]
+}

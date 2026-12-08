@@ -232,7 +232,8 @@ input, select {
   width: min(100%, 200px);
   padding: 0;
   border: 0;
-  border-radius: 40px;
+  overflow: hidden;
+  border-radius: 5px;
   background: transparent;
   cursor: pointer;
 }
@@ -252,69 +253,26 @@ input, select {
   height: auto;
 }
 
-.payment-button-primary {
-  overflow: hidden;
-  border-radius: 5px;
-}
-
-.checkout-dialog {
+.payment-result {
   width: min(440px, calc(100% - 32px));
-  max-height: calc(100% - 32px);
+  margin: 32px auto;
   padding: 26px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--surface);
-  color: var(--ink);
-  box-shadow: 0 15px 35px #25203730;
 }
 
-.checkout-dialog::backdrop {
-  background: #24213580;
-}
-
-.checkout-dialog p {
+.payment-result p {
   margin-top: 12px;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
 
-.checkout-method-picker {
-  display: grid;
-  gap: 6px;
+.payment-result a {
+  display: inline-block;
   margin-top: 16px;
-}
-
-.checkout-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 24px;
-}
-
-.dialog-button {
-  min-height: 44px;
-  padding: 8px 15px;
-  border: 1px solid var(--input-border);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--ink);
+  color: var(--accent);
   font-weight: 600;
-  cursor: pointer;
-}
-
-.dialog-button:hover {
-  background: var(--page);
-}
-
-.dialog-button-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
-}
-
-.dialog-button-primary:hover {
-  background: #852059;
 }
 
 @media (min-width: 760px) and (max-width: 1019px) {
