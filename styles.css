@@ -78,12 +78,86 @@ input, select {
   display: grid;
   justify-items: center;
   gap: 20px;
-  padding: 24px 20px 52px;
+  padding: 24px 20px 24px;
   text-align: center;
 }
 
 .store-mark {
   display: block;
+}
+
+.environment-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: min(320px, calc(100% - 32px));
+  margin: 0 auto 32px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.environment-tabs a {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  padding: 5px 8px;
+  border-radius: 5px;
+  color: var(--muted);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.environment-tabs a:hover {
+  background: var(--page);
+  color: var(--ink);
+}
+
+.environment-tabs a[aria-current="page"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.staging-layout {
+  width: min(704px, calc(100% - 48px));
+  margin: 0 auto 42px;
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.staging-note, .staging-host {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.staging-group {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.staging-group h3 {
+  font-size: 1rem;
+}
+
+.staging-host {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.staging-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.staging-payment-grid .payment-button {
+  width: min(100%, 200px);
 }
 
 .checkout-layout {
@@ -279,14 +353,6 @@ input, select {
   width: 21px;
 }
 
-.payment-staging small {
-  padding: 2px 4px;
-  border-radius: 4px;
-  background: var(--page);
-  color: var(--muted);
-  font-size: 0.68rem;
-}
-
 .payment-result {
   width: min(440px, calc(100% - 32px));
   margin: 32px auto;
@@ -323,7 +389,19 @@ input, select {
 @media (max-width: 759px) {
   .store-header {
     gap: 14px;
-    padding-bottom: 32px;
+    padding-bottom: 20px;
+  }
+
+  .environment-tabs {
+    margin-bottom: 24px;
+  }
+
+  .staging-layout {
+    width: min(550px, calc(100% - 32px));
+  }
+
+  .staging-payment-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .checkout-layout {

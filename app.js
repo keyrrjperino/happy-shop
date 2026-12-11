@@ -24,6 +24,13 @@ const shippingOutput = document.getElementById('cart-shipping');
 const totalOutput = document.getElementById('cart-total');
 const emptyMessage = document.getElementById('cart-empty');
 const checkoutForm = document.getElementById('checkout-form');
+const production = new URLSearchParams(window.location.search).get('environment') === 'production';
+if (production) {
+  document.getElementById('staging-view').hidden = true;
+  document.getElementById('staging-tab').removeAttribute('aria-current');
+  document.getElementById('production-tab').setAttribute('aria-current', 'page');
+  checkoutForm.hidden = false;
+}
 const paymentButtons = checkoutForm.querySelectorAll('button.payment-button');
 let submitting = false;
 
