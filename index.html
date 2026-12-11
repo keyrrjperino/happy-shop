@@ -11,70 +11,27 @@
     <script src="/app.js" defer></script>
   </head>
   <body>
-    <header class="store-header">
-      <img class="store-mark" src="/assets/kyan.png" alt="" width="72" height="72">
-      <h1>Happy Shop</h1>
+    <header class="store-header storefront-header">
+      <div class="store-brand">
+        <img class="store-mark" src="/assets/kyan.png" alt="" width="48" height="48">
+        <h1>Happy Shop</h1>
+      </div>
+      <nav class="environment-tabs" aria-label="Checkout environment">
+        <a id="staging-tab" href="/" aria-current="page">Staging</a>
+        <a id="production-tab" href="/?environment=production">Production</a>
+      </nav>
     </header>
 
-    <nav class="environment-tabs" aria-label="Checkout environment">
-      <a id="staging-tab" href="/" aria-current="page">Staging</a>
-      <a id="production-tab" href="/?environment=production">Production</a>
-    </nav>
-
     <main>
-      <section class="staging-layout" id="staging-view" aria-labelledby="staging-title">
-        <h2 id="staging-title">Staging checkout</h2>
-        <p class="staging-note">Choose a payment method to open its staging demo, then use the matching button there to start checkout.</p>
-
-        <div class="staging-group" role="group" aria-labelledby="giyapay-staging-title" aria-describedby="giyapay-staging-host">
-          <h3 id="giyapay-staging-title">GiyaPay staging</h3>
-          <p class="staging-host" id="giyapay-staging-host">test.giyapay.com</p>
-          <div class="staging-payment-grid">
-            <a class="payment-button payment-provider" href="https://test.giyapay.com/demo#btn-gcash" aria-label="Open the GCash staging demo">
-              <img src="/assets/btn-gcash.png" alt="" width="600" height="157">
-            </a>
-            <a class="payment-button payment-provider" href="https://test.giyapay.com/demo#btn-instapay" aria-label="Open the InstaPay staging demo">
-              <img src="/assets/btn-instapay.png" alt="" width="600" height="157">
-            </a>
-            <a class="payment-button payment-provider" href="https://test.giyapay.com/demo#btn-qrph" aria-label="Open the QR Ph staging demo">
-              <img src="/assets/btn-qrph.png" alt="" width="600" height="157">
-            </a>
-            <a class="payment-button payment-provider" href="https://test.giyapay.com/demo#btn-alipay" aria-label="Open the Alipay staging demo">
-              <img src="/assets/btn-alipay.png" alt="" width="600" height="157">
-            </a>
-            <a class="payment-button payment-provider" href="https://test.giyapay.com/demo#btn-grabpay" aria-label="Open the GrabPay staging demo">
-              <img src="/assets/btn-grabpay.png" alt="" width="600" height="157">
-            </a>
-            <a class="payment-button payment-provider" href="https://test.giyapay.com/demo#btn-unionpay" aria-label="Open the UnionPay staging demo">
-              <img src="/assets/btn-unionpay.png" alt="" width="600" height="157">
-            </a>
-            <a class="payment-button payment-provider" href="https://test.giyapay.com/demo#btn-wechatpay" aria-label="Open the WeChat Pay staging demo">
-              <img src="/assets/btn-wechatpay.png" alt="" width="600" height="157">
-            </a>
-            <a class="payment-button" href="https://test.giyapay.com/demo#submitButton" aria-label="Open the GiyaPay staging demo">
-              <img src="/assets/pay-with-giyapay.png" alt="" width="844" height="222">
-            </a>
-          </div>
-        </div>
-
-        <div class="staging-group" role="group" aria-labelledby="palawan-staging-title" aria-describedby="palawan-staging-host">
-          <h3 id="palawan-staging-title">Palawan Pay staging</h3>
-          <p class="staging-host" id="palawan-staging-host">palawanpay-upvy6mhgxa-df.a.run.app</p>
-          <div class="staging-payment-grid">
-            <a class="payment-button payment-provider payment-staging" href="https://palawanpay-upvy6mhgxa-df.a.run.app/demo#btn-palawanpay">
-              <img src="/assets/palawanpay-mark.png" alt="" width="26" height="21">
-              <span>Palawan Pay</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <form id="checkout-form" class="checkout-layout" method="post" action="/api/checkout" aria-describedby="checkout-mode" hidden>
+      <form id="checkout-form" class="checkout-layout" method="post" action="/api/checkout" aria-describedby="checkout-mode">
+        <input type="hidden" name="environment" value="staging">
         <section class="catalog" aria-labelledby="catalog-title">
-          <h2 id="catalog-title">Shopping Cart</h2>
+          <h2 id="catalog-title">Shopping cart</h2>
 
           <article class="product" aria-labelledby="iphone-6s-title">
-            <img class="product-image" src="/assets/iphone6s.jpeg" alt="Rose Gold iPhone 6s with its box" width="320" height="320">
+            <div class="product-photo">
+              <img class="product-image" src="/assets/iphone6s.jpeg" alt="Rose Gold iPhone 6s with its box" width="320" height="320">
+            </div>
             <div class="product-details">
               <h3 id="iphone-6s-title">iPhone 6s</h3>
               <p class="product-price">₱11,000</p>
@@ -92,7 +49,9 @@
           </article>
 
           <article class="product" aria-labelledby="redmi-note-5-pro-title">
-            <img class="product-image" src="/assets/minote5pro.jpeg" alt="White Xiaomi Redmi Note 5 Pro" width="320" height="320">
+            <div class="product-photo">
+              <img class="product-image" src="/assets/minote5pro.jpeg" alt="White Xiaomi Redmi Note 5 Pro" width="320" height="320">
+            </div>
             <div class="product-details">
               <h3 id="redmi-note-5-pro-title">Xiaomi Redmi Note 5 Pro</h3>
               <p class="product-price">₱19,999</p>
@@ -110,7 +69,9 @@
           </article>
 
           <article class="product" aria-labelledby="iphone-11-pro-title">
-            <img class="product-image" src="/assets/iphone11pro.jpeg" alt="Space Gray iPhone 11 Pro in its box" width="320" height="320">
+            <div class="product-photo">
+              <img class="product-image" src="/assets/iphone11pro.jpeg" alt="Space Gray iPhone 11 Pro in its box" width="320" height="320">
+            </div>
             <div class="product-details">
               <h3 id="iphone-11-pro-title">iPhone 11 Pro</h3>
               <p class="product-price">₱53,000</p>
@@ -173,7 +134,8 @@
           </ul>
 
           <div class="payment">
-            <p class="payment-note" id="checkout-mode">Production checkout on pay.giyapay.com. Completing payment uses real funds.</p>
+            <h3>Payment methods</h3>
+            <p class="payment-note" id="checkout-mode">Staging checkout on test.giyapay.com.</p>
             <button class="payment-button payment-provider" type="submit" name="payment_method" value="GCASH" aria-label="Pay with GCash">
               <img src="/assets/btn-gcash.png" alt="" width="600" height="157">
             </button>
@@ -195,7 +157,11 @@
             <button class="payment-button payment-provider" type="submit" name="payment_method" value="WECHATPAY" aria-label="Pay with WeChat Pay">
               <img src="/assets/btn-wechatpay.png" alt="" width="600" height="157">
             </button>
-            <button class="payment-button" type="submit" aria-label="Pay with GiyaPay">
+            <button id="palawan-payment" class="payment-button payment-provider payment-palawan" type="submit" name="payment_method" value="PALAWANPAY" aria-label="Pay ₱100 with Palawan Pay in staging">
+              <img src="/assets/palawanpay-mark.png" alt="" width="26" height="21">
+              <span>Palawan Pay <small>₱100</small></span>
+            </button>
+            <button class="payment-button payment-gateway" type="submit" aria-label="Pay with GiyaPay">
               <img src="/assets/pay-with-giyapay.png" alt="" width="844" height="222">
             </button>
           </div>

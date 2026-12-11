@@ -3,6 +3,12 @@
   "rewrites": [
     { "source": "/payment-success", "destination": "/api/payment-return?outcome=success" },
     { "source": "/payment-error", "destination": "/api/payment-return?outcome=error" },
-    { "source": "/payment-cancel", "destination": "/api/payment-return?outcome=cancel" }
+    { "source": "/payment-cancel", "destination": "/api/payment-return?outcome=cancel" },
+    { "source": "/staging/payment-success", "destination": "/api/payment-return?channel=staging&outcome=success" },
+    { "source": "/staging/payment-error", "destination": "/api/payment-return?channel=staging&outcome=error" },
+    { "source": "/staging/payment-cancel", "destination": "/api/payment-return?channel=staging&outcome=cancel" },
+    { "source": "/staging/palawan/payment-success", "destination": "/api/payment-return?channel=staging-palawan&outcome=success" },
+    { "source": "/staging/palawan/payment-error", "destination": "/api/payment-return?channel=staging-palawan&outcome=error" },
+    { "source": "/staging/palawan/payment-cancel", "destination": "/api/payment-return?channel=staging-palawan&outcome=cancel" }
   ]
 }
