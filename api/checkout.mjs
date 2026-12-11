@@ -1,44 +1,18 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { getCheckoutConfig, getShopOrigin } from '../lib/checkout-config.mjs';
 
-const paymentOrigin = 'https://pay.giyapay.com';
-const merchantId = 'jbyu';
-const amount = '100';
 const currency = 'PHP';
 const productIds = ['iphone-6s', 'redmi-note-5-pro', 'iphone-11-pro'];
 const paymentMethods = new Set(['GCASH', 'INSTAPAY', 'QRPH', 'ALIPAY', 'GRABPAY', 'UNIONPAY', 'WECHATPAY']);
 const maxBodyBytes = 512;
 const submitScript = "document.getElementById('giyapay-checkout').requestSubmit();";
 const submitScriptHash = createHash('sha256').update(submitScript).digest('base64');
-const contentSecurityPolicy = [
+const baseContentSecurityPolicy = [
   "default-src 'none'",
   "base-uri 'none'",
+  "style-src 'self'",
   "frame-ancestors 'none'",
-  `form-action ${paymentOrigin}`,
-  `script-src 'sha256-${submitScriptHash}'`,
 ].join('; ');
-
-function getShopOrigin() {
-  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') return null;
-
-  const configuredOrigin = process.env.HAPPY_SHOP_ORIGIN;
-  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const productionOrigin = process.env.VERCEL_ENV === 'production' && vercelHost
-    ? `https://${vercelHost}`
-    : null;
-  const rawOrigin = configuredOrigin ?? productionOrigin;
-  if (!rawOrigin) return null;
-
-  try {
-    const url = new URL(rawOrigin);
-    if (url.protocol === 'https:' && [url.origin, `${url.origin}/`].includes(rawOrigin)) {
-      return url.origin;
-    }
-  } catch {
-    // Invalid configuration disables checkout.
-  }
-
-  return null;
-}
 
 function escapeHtml(value) {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -51,9 +25,10 @@ function htmlResponse(status, title, content, headers = {}) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)} | Happy Shop</title>
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <main>
+  <main class="payment-result">
     <h1>${escapeHtml(title)}</h1>
     ${content}
   </main>
@@ -62,7 +37,7 @@ function htmlResponse(status, title, content, headers = {}) {
     status,
     headers: {
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': contentSecurityPolicy,
+      'Content-Security-Policy': `${baseContentSecurityPolicy}; form-action 'none'`,
       'Content-Type': 'text/html; charset=utf-8',
       'Referrer-Policy': 'strict-origin',
       'X-Content-Type-Options': 'nosniff',
@@ -71,12 +46,14 @@ function htmlResponse(status, title, content, headers = {}) {
   });
 }
 
-function checkoutError(status, message, headers) {
-  return htmlResponse(status, 'Checkout unavailable', `<p>${escapeHtml(message)}</p><a href="/?environment=production">Back to cart</a>`, headers);
+function checkoutError(status, message, environment, headers) {
+  const cartUrl = environment === 'staging' ? '/?environment=staging' : '/?environment=production';
+  return htmlResponse(status, 'Checkout unavailable', `<p>${escapeHtml(message)}</p><a href="${cartUrl}">Back to cart</a>`, headers);
 }
 
 function validCart(params) {
-  const expectedFields = productIds.length + (params.has('payment_method') ? 1 : 0);
+  const optionalFields = ['environment', 'payment_method'];
+  const expectedFields = productIds.length + optionalFields.filter((field) => params.has(field)).length;
   const quantities = productIds.map((productId) => params.get(productId));
   return params.size === expectedFields
     && quantities.every((quantity) => quantity !== null && /^(0|[1-9][0-9]?)$/.test(quantity))
@@ -86,17 +63,7 @@ function validCart(params) {
 export default {
   async fetch(request) {
     if (request.method !== 'POST') {
-      return checkoutError(405, 'Go back to Happy Shop to start checkout.', { Allow: 'POST' });
-    }
-
-    const origin = getShopOrigin();
-    const secret = process.env.GIYAPAY_MERCHANT_SECRET;
-    if (!origin || !secret?.trim()) {
-      return checkoutError(503, 'Payment checkout is temporarily unavailable. Please try again later.');
-    }
-
-    if (request.headers.get('Origin') !== origin) {
-      return checkoutError(403, 'Start checkout directly from Happy Shop.');
+      return checkoutError(405, 'Go back to Happy Shop to start checkout.', undefined, { Allow: 'POST' });
     }
 
     const contentType = request.headers.get('Content-Type')?.split(';', 1)[0].trim().toLowerCase();
@@ -120,15 +87,41 @@ export default {
     }
 
     const params = new URLSearchParams(body);
+    const environment = params.get('environment') ?? 'production';
+    if (environment !== 'production' && environment !== 'staging') {
+      return checkoutError(400, 'Choose Production or Staging on Happy Shop.');
+    }
+
+    const origin = getShopOrigin();
+    if (!origin) {
+      return checkoutError(503, 'Payment checkout is temporarily unavailable. Please try again later.', environment);
+    }
+
+    if (request.headers.get('Origin') !== origin) {
+      return checkoutError(403, 'Start checkout directly from Happy Shop.', environment);
+    }
+
     if (!validCart(params)) {
-      return checkoutError(400, 'Choose at least one item and enter a quantity from 0 to 99 for each item.');
+      return checkoutError(400, 'Choose at least one item and enter a quantity from 0 to 99 for each item.', environment);
     }
 
     const paymentMethod = params.get('payment_method') ?? '';
-    if (paymentMethod && !paymentMethods.has(paymentMethod)) {
-      return checkoutError(400, 'Choose a payment method shown on Happy Shop.');
+    const isStagingPalawan = environment === 'staging' && paymentMethod === 'PALAWANPAY';
+    if (paymentMethod && !paymentMethods.has(paymentMethod) && !isStagingPalawan) {
+      return checkoutError(400, 'Choose a payment method shown on Happy Shop.', environment);
     }
 
+    const checkout = getCheckoutConfig(environment, paymentMethod);
+    if (!checkout) {
+      const message = isStagingPalawan
+        ? 'Palawan Pay staging checkout needs its staging merchant credentials.'
+        : environment === 'staging'
+          ? 'Staging checkout needs its staging merchant credentials.'
+          : 'Payment checkout is temporarily unavailable. Please try again later.';
+      return checkoutError(503, message, environment);
+    }
+
+    const { merchantId, secret, paymentOrigin, amount, returnPath } = checkout;
     const timestamp = String(Date.now());
     const orderId = `happy-shop-${randomBytes(16).toString('hex')}`;
     const nonce = randomBytes(25).toString('hex');
@@ -143,10 +136,10 @@ export default {
       timestamp,
       nonce,
       signature,
-      description: 'Happy Shop production test checkout',
-      success_callback: `${origin}/payment-success`,
-      error_callback: `${origin}/payment-error`,
-      cancel_callback: `${origin}/payment-cancel`,
+      description: `Happy Shop ${environment} test checkout`,
+      success_callback: `${origin}${returnPath}success`,
+      error_callback: `${origin}${returnPath}error`,
+      cancel_callback: `${origin}${returnPath}cancel`,
     };
     if (paymentMethod) fields.payment_method = paymentMethod;
 
@@ -154,11 +147,12 @@ export default {
       .map(([name, value]) => `<input type="hidden" name="${name}" value="${escapeHtml(value)}">`)
       .join('\n      ');
 
+    const checkoutPolicy = `${baseContentSecurityPolicy}; form-action ${paymentOrigin}; script-src 'sha256-${submitScriptHash}'`;
     return htmlResponse(200, 'Continue to GiyaPay', `<p>Opening GiyaPay payment checkout.</p>
     <form id="giyapay-checkout" method="post" action="${paymentOrigin}/checkout">
       ${hiddenInputs}
       <button type="submit">Continue to GiyaPay</button>
     </form>
-    <script>${submitScript}</script>`);
+    <script>${submitScript}</script>`, { 'Content-Security-Policy': checkoutPolicy });
   },
 };

@@ -1,31 +1,11 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
-const merchantId = 'jbyu';
-const gatewayOrigin = 'https://pay.giyapay.com';
-const callbackPaths = new Map([
-  ['success', '/payment-success'],
-  ['cancel', '/payment-cancel'],
-  ['error', '/payment-error'],
-]);
+import { getCheckoutConfig, getPaymentReturnRoute, getShopOrigin } from '../lib/checkout-config.mjs';
+
 const unverified = {
   title: 'Payment status unavailable',
   message: 'Happy Shop could not verify this payment. Check the status in GiyaPay before trying again.',
 };
-
-function shopOrigin() {
-  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') return null;
-
-  const productionHost = process.env.VERCEL_ENV === 'production'
-    ? process.env.VERCEL_PROJECT_PRODUCTION_URL
-    : '';
-  const configured = process.env.HAPPY_SHOP_ORIGIN ?? (productionHost && `https://${productionHost}`);
-  if (!URL.canParse(configured)) return null;
-
-  const url = new URL(configured);
-  return url.protocol === 'https:' && [url.origin, url.origin + '/'].includes(configured)
-    ? url.origin
-    : null;
-}
 
 function verifyCallback(params, callbackUrl, secret) {
   const fields = ['nonce', 'order_id', 'refno', 'timestamp', 'amount', 'signature'];
@@ -42,8 +22,8 @@ function verifyCallback(params, callbackUrl, secret) {
   return timingSafeEqual(expected, Buffer.from(signature, 'hex')) ? reference : null;
 }
 
-async function paymentStatus(reference, secret) {
-  const url = new URL(`/api/1.0/transaction/${reference}`, gatewayOrigin);
+async function paymentStatus(reference, { merchantId, paymentOrigin, secret }) {
+  const url = new URL(`/api/1.0/transaction/${reference}`, paymentOrigin);
   const timestamp = Date.now().toString();
   const nonce = randomBytes(24).toString('hex');
   const signature = createHash('sha512').update(merchantId + reference + timestamp + nonce + secret).digest('hex');
@@ -64,7 +44,7 @@ async function paymentStatus(reference, secret) {
   }
 }
 
-function resultPage({ title, message }, reference = '', status = 200) {
+function resultPage({ title, message }, environment = 'staging', reference = '', status = 200) {
   const referenceLine = reference ? `<p>GiyaPay reference <strong>${reference}</strong></p>` : '';
   return new Response(`<!doctype html>
 <html lang="en-PH">
@@ -83,7 +63,7 @@ function resultPage({ title, message }, reference = '', status = 200) {
       <h1 id="result-title">${title}</h1>
       <p>${message}</p>
       ${referenceLine}
-      <a href="/?environment=production">Back to Happy Shop</a>
+      <a href="/?environment=${environment}">Back to Happy Shop</a>
     </main>
   </body>
 </html>`, {
@@ -105,34 +85,30 @@ export default {
     }
 
     const { pathname, searchParams } = new URL(request.url);
-    // A rewrite can expose either the public callback path or the function path.
-    const outcome = pathname === '/api/payment-return'
-      ? searchParams.get('outcome')
-      : pathname.slice('/payment-'.length);
-    const callbackPath = callbackPaths.get(outcome);
-    if (!callbackPath || (pathname !== callbackPath && pathname !== '/api/payment-return')) {
-      return resultPage(unverified, '', 404);
-    }
+    const route = getPaymentReturnRoute(pathname, searchParams);
+    if (!route) return resultPage(unverified, 'staging', '', 404);
 
-    const origin = shopOrigin();
-    const secret = process.env.GIYAPAY_MERCHANT_SECRET;
-    const reference = origin && secret?.trim() && verifyCallback(searchParams, origin + callbackPath, secret);
-    if (!reference) return resultPage(unverified);
+    const { environment, paymentMethod, returnPath, outcome } = route;
+    const origin = getShopOrigin();
+    const config = getCheckoutConfig(environment, paymentMethod);
+    const reference = origin && config
+      && verifyCallback(searchParams, origin + returnPath + outcome, config.secret);
+    if (!reference) return resultPage(unverified, environment);
 
     if (outcome === 'cancel') {
-      return resultPage({ title: 'Checkout cancelled', message: 'You returned from a cancelled GiyaPay checkout.' }, reference);
+      return resultPage({ title: 'Checkout cancelled', message: 'You returned from a cancelled GiyaPay checkout.' }, environment, reference);
     }
     if (outcome === 'error') {
-      return resultPage({ title: 'Checkout error', message: 'GiyaPay could not complete checkout. Check its payment status before retrying.' }, reference);
+      return resultPage({ title: 'Checkout error', message: 'GiyaPay could not complete checkout. Check its payment status before retrying.' }, environment, reference);
     }
 
-    const status = await paymentStatus(reference, secret);
+    const status = await paymentStatus(reference, config);
     if (status === 'PAID') {
-      return resultPage({ title: 'Payment confirmed', message: 'GiyaPay confirmed your Happy Shop payment.' }, reference);
+      return resultPage({ title: 'Payment confirmed', message: 'GiyaPay confirmed your Happy Shop payment.' }, environment, reference);
     }
     if (status === 'PENDING') {
-      return resultPage({ title: 'Payment pending', message: 'GiyaPay is still processing your payment. Check the status again shortly.' }, reference);
+      return resultPage({ title: 'Payment pending', message: 'GiyaPay is still processing your payment. Check the status again shortly.' }, environment, reference);
     }
-    return resultPage(unverified, reference);
+    return resultPage(unverified, environment, reference);
   },
 };
