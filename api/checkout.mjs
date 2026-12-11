@@ -72,7 +72,7 @@ function htmlResponse(status, title, content, headers = {}) {
 }
 
 function checkoutError(status, message, headers) {
-  return htmlResponse(status, 'Checkout unavailable', `<p>${escapeHtml(message)}</p><a href="/">Back to cart</a>`, headers);
+  return htmlResponse(status, 'Checkout unavailable', `<p>${escapeHtml(message)}</p><a href="/?environment=production">Back to cart</a>`, headers);
 }
 
 function validCart(params) {

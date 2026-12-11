@@ -83,7 +83,7 @@ function resultPage({ title, message }, reference = '', status = 200) {
       <h1 id="result-title">${title}</h1>
       <p>${message}</p>
       ${referenceLine}
-      <a href="/">Back to Happy Shop</a>
+      <a href="/?environment=production">Back to Happy Shop</a>
     </main>
   </body>
 </html>`, {
